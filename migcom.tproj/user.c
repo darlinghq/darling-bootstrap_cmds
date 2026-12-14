@@ -113,6 +113,20 @@ WriteKPD_Iterator(FILE *file, boolean_t in, boolean_t overwrite, boolean_t varyi
  * includes  are in <SubsystemName>.h and writen by
  * header:WriteHeader. Called by WriteProlog.
  *************************************************************/
+/*
+ * The generated code includes <TargetConditionals.h>, which exists in the SDK
+ * builds it is normally compiled in.  It uses nothing from it, and a kernel
+ * build has no such header (Darling's darlingserver compiles the kernel server
+ * output as host code), so only include it when it is there.
+ */
+static void
+WriteTargetConditionals(FILE *file)
+{
+  fprintf(file, "#if __has_include(<TargetConditionals.h>)\n");
+  fprintf(file, "#include <TargetConditionals.h>\n");
+  fprintf(file, "#endif\n");
+}
+
 static void
 WriteMyIncludes(FILE *file, statement_t *stats)
 {
@@ -186,7 +200,7 @@ WriteMyIncludes(FILE *file, statement_t *stats)
   }
   if (HasUseSpecialReplyPort) {
     fprintf(file, "\n");
-    fprintf(file, "#include <TargetConditionals.h>\n");
+    WriteTargetConditionals(file);
     fprintf(file, "#include <mach/mach_sync_ipc.h>\n");
     fprintf(file, "#ifndef __MigSpecialReplyPortMsgOption\n");
     fprintf(file, "#define __MigSpecialReplyPortMsgOption "
@@ -195,7 +209,7 @@ WriteMyIncludes(FILE *file, statement_t *stats)
   }
   if (IsKernelServer) {
     fprintf(file, "\n");
-    fprintf(file, "#include <TargetConditionals.h>\n");
+    WriteTargetConditionals(file);
     fprintf(file, "#if defined(MACH_SEND_AUX_TOO_SMALL) && (defined(__arm64__) || defined(__LP64__))\n");
     fprintf(file, "#undef mach_msg\n");
     fprintf(file, "#define mach_msg mig_mach_msg\n");

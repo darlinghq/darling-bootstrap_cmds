@@ -210,7 +210,7 @@ WriteMyIncludes(FILE *file, statement_t *stats)
   if (IsKernelServer) {
     fprintf(file, "\n");
     WriteTargetConditionals(file);
-    fprintf(file, "#if defined(MACH_SEND_AUX_TOO_SMALL) && (defined(__arm64__) || defined(__LP64__))\n");
+    fprintf(file, "#if defined(MACH_SEND_AUX_TOO_SMALL) && defined(MACH64_SEND_KOBJECT_CALL) && (defined(__arm64__) || defined(__LP64__))\n");
     fprintf(file, "#undef mach_msg\n");
     fprintf(file, "#define mach_msg mig_mach_msg\n");
     fprintf(file, "static inline mach_msg_return_t\n");
